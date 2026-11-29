@@ -20,6 +20,7 @@ import { Sampler } from './sample.mjs';
 import { Register } from './register.mjs';
 import { Deviation } from './deviation.mjs';
 import { Material } from './material.mjs';
+import { Scoring } from './scoring.mjs';
 import { stats } from './math3.mjs';
 
 export { Kernel } from './kernel.mjs';
@@ -30,6 +31,7 @@ export { Sampler } from './sample.mjs';
 export { Register } from './register.mjs';
 export { Deviation } from './deviation.mjs';
 export { Material } from './material.mjs';
+export { Scoring } from './scoring.mjs';
 export { CloudIndex } from './spatial.mjs';
 export { stats, pcaCloud, kabsch, jacobiSym3, ROT48, pcaCandidates } from './math3.mjs';
 
@@ -46,6 +48,7 @@ export async function createAnalyzer(opts) {
   kernel.register = new Register(kernel);
   kernel.deviation = new Deviation(kernel);
   kernel.material = new Material(kernel);
+  kernel.scoring = new Scoring(kernel);
   return kernel;
 }
 
@@ -60,6 +63,8 @@ export async function createAnalyzer(opts) {
  * @param {object} [o.registration] 配准参数
  * @param {object} [o.kernel] Kernel.create 参数
  * @param {boolean} [o.skipDeviation=false] 跳过偏差场（更快）
+ * @param {Array} [o.regions] 评分区域列表（见 scoring.mjs），传入则启用区域评分
+ * @param {number} [o.toleranceRatio=0.02] 区域内允许的不重合比例
  * @returns {Promise<object>}
  */
 export async function compare(o) {
@@ -98,6 +103,15 @@ export async function compare(o) {
     toleranceResult = analyzer.deviation.tolerance(deviation, o.tolerance);
     histogram = analyzer.deviation.histogram(deviation);
     deviation.elapsedMs = Date.now() - tDev;
+  }
+
+  // 区域评分（可选）
+  let scoring = null;
+  if (Array.isArray(o.regions) && o.regions.length) {
+    scoring = analyzer.scoring.evaluateWithHints(refShape, registration.alignedShape, o.regions, {
+      toleranceRatio: o.toleranceRatio == null ? 0.02 : o.toleranceRatio,
+      precomputed: material,
+    });
   }
 
   // 自检：参考形状与自身比对应为空
@@ -157,6 +171,7 @@ export async function compare(o) {
       missingRegions: material.missingRegions,
       shapes: material.shapes,
     },
+    scoring,
     deviation,
     tolerance: toleranceResult,
     histogram,
