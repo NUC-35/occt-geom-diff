@@ -1,0 +1,47 @@
+{
+  "name": "occt-geom-diff",
+  "version": "0.1.0",
+  "description": "Engineering-grade 3D geometry difference analysis for STEP/B-rep models, powered by OpenCascade. Exact volume booleans, signed deviation fields, and rigid registration - no mesh approximation.",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./kernel": "./src/kernel.mjs",
+    "./register": "./src/register.mjs",
+    "./deviation": "./src/deviation.mjs",
+    "./material": "./src/material.mjs"
+  },
+  "files": [
+    "src",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "fetch-occt": "node scripts/fetch-occt.mjs",
+    "test": "node test/run-all.mjs",
+    "example": "node examples/compare-two-step.mjs"
+  },
+  "keywords": [
+    "step",
+    "brep",
+    "opencascade",
+    "occt",
+    "cad",
+    "deviation",
+    "inspection",
+    "metrology",
+    "gdt",
+    "boolean",
+    "registration",
+    "icp",
+    "quality-control"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "opencascade.js": "1.1.1"
+  }
+}

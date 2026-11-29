@@ -1,0 +1,17 @@
+# OpenCascade 运行时（63MB，用 npm run fetch-occt 获取）
+vendor/
+*.wasm
+
+# 依赖
+node_modules/
+
+# 缓存与临时文件
+.cache/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# 本地调试脚本（不发布）
+debug-*.mjs
+probe-*.mjs
